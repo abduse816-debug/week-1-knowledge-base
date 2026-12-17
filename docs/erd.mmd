@@ -1,0 +1,37 @@
+    erDiagram
+        USERS ||--o{ DOCUMENTS : creates
+        CATEGORIES ||--o{ DOCUMENTS : contains
+        DOCUMENTS ||--o{ DOCUMENT_TAGS : has
+        TAGS ||--o{ DOCUMENT_TAGS : labels
+
+        USERS {
+            BIGINT id PK
+            VARCHAR username UK
+            VARCHAR email UK
+            TIMESTAMPTZ created_at
+        }
+        CATEGORIES {
+            BIGINT id PK
+            VARCHAR name UK
+            TEXT description
+            TIMESTAMPTZ created_at
+        }
+        DOCUMENTS {
+            BIGINT id PK
+            BIGINT user_id FK
+            BIGINT category_id FK "nullable"
+            VARCHAR title
+            TEXT content
+            BOOLEAN is_published
+            TIMESTAMPTZ created_at
+            TIMESTAMPTZ updated_at
+            TIMESTAMPTZ deleted_at "nullable"
+        }
+        TAGS {
+            BIGINT id PK
+            VARCHAR name UK
+        }
+        DOCUMENT_TAGS {
+            BIGINT document_id PK, FK
+            BIGINT tag_id PK, FK
+        }
