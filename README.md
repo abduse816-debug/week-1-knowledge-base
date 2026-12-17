@@ -64,6 +64,16 @@ The schema and seed files are intended for a fresh database. Recreate or empty t
 
 The ERD is in [`docs/erd.mmd`](docs/erd.mmd). It shows users, documents, categories, tags, and the `document_tags` junction table. A user can create many documents; a category can contain many documents; documents and tags have a many-to-many relationship. `category_id` is nullable to allow uncategorized documents. The junction table uses a composite primary key to prevent duplicate document/tag assignments.
 
+### How the relationships work
+
+Each document stores the ID of the user who wrote it in `user_id`, and optionally the ID of its category in `category_id`. These foreign keys point to rows in `users` and `categories`, so author and category details are stored once and referenced when needed.
+
+Documents and tags are many-to-many: a document can have several tags, and the same tag can label several documents. `document_tags` stores one row for each document/tag pair. Its combined primary key prevents the same tag from being attached to the same document more than once.
+
+### Why this design is normalized
+
+The tables separate distinct kinds of information: users, categories, documents, and tags. A document keeps references to its author and category instead of repeating their names. Tag names live once in `tags`, while `document_tags` holds only the associations. This reduces duplicated values and helps the design follow Third Normal Form (3NF): each table describes one kind of thing, and non-key details depend on that table's key.
+
 ## Analytical queries
 
 `database/queries.sql` contains five examples: documents per user, documents per category, tag usage, users with more than three documents (using `HAVING`), and published documents per tag.
